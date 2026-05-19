@@ -47,6 +47,15 @@
 	line-height: 1.5;
 }
 
+.athcons-popup-image {
+	display: block;
+	width: calc(100% + 40px);
+	margin: -16px -20px 12px;
+	height: 100px;
+	object-fit: cover;
+	border-radius: 4px 4px 0 0;
+}
+
 .athcons-map-container .leaflet-popup-content strong {
 	display: block;
 	margin-bottom: 10px;

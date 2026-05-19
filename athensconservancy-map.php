@@ -149,11 +149,12 @@ function athcons_map_get_preserves(): array {
 		}
 
 		$preserves[] = [
-			'id'   => $post->ID,
-			'name' => $post->post_title,
-			'url'  => get_permalink( $post->ID ),
-			'x'    => (float) $x,
-			'y'    => (float) $y,
+			'id'        => $post->ID,
+			'name'      => $post->post_title,
+			'url'       => get_permalink( $post->ID ),
+			'x'         => (float) $x,
+			'y'         => (float) $y,
+			'thumbnail' => get_the_post_thumbnail_url( $post->ID, 'thumbnail' ) ?: '',
 		];
 	}
 

@@ -53,10 +53,12 @@
 						className:  'athcons-map-label',
 					} );
 
-					marker.bindPopup(
+					var popupContent =
+						( p.thumbnail ? '<img src="' + p.thumbnail + '" alt="" class="athcons-popup-image">' : '' ) +
 						'<strong>' + p.name + '</strong>' +
-						'<br><a href="' + p.url + '">Learn more →</a>'
-					);
+						'<br><a href="' + p.url + '">Learn more →</a>';
+
+					marker.bindPopup( popupContent );
 
 					marker.addTo( map );
 				} );
