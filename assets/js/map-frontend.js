@@ -26,6 +26,34 @@
 			// fitting bounds — prevents off-center placement on zero-width init.
 			map.invalidateSize();
 			map.fitBounds( bounds );
+
+			// Render preserve pins from inline JSON.
+			var dataEl = el.querySelector( '.athcons-map-data' );
+			if ( dataEl ) {
+				var preserves = JSON.parse( dataEl.textContent || '[]' );
+
+				preserves.forEach( function ( p ) {
+					// ACF stores CSS-style coordinates (x from left, y from top).
+					// Convert to Leaflet CRS.Simple (y increases upward from bottom).
+					var lat = height - p.y;
+					var lng = p.x;
+
+					var marker = L.circleMarker( [ lat, lng ], {
+						radius:      8,
+						color:       '#ffffff',
+						weight:      2,
+						fillColor:   '#507F24',
+						fillOpacity: 0.9,
+					} );
+
+					marker.bindPopup(
+						'<strong>' + p.name + '</strong>' +
+						'<br><a href="' + p.url + '">Learn more →</a>'
+					);
+
+					marker.addTo( map );
+				} );
+			}
 		} );
 	}
 

@@ -3,11 +3,43 @@
 	background: #f0ede8;
 }
 
-/* Prevent Leaflet's default tile-layer cursor from showing on an image overlay */
+/* Prevent Leaflet's default tile-layer cursor on image overlay */
 .athcons-map-container .leaflet-container {
 	cursor: grab;
 }
 
 .athcons-map-container .leaflet-container:active {
 	cursor: grabbing;
+}
+
+/* Popup styles */
+.athcons-map-container .leaflet-popup-content-wrapper {
+	border-radius: 4px;
+	padding: 0;
+	box-shadow: 0px 3px 6px 0px rgba(20, 17, 31, 0.12);
+}
+
+.athcons-map-container .leaflet-popup-content {
+	margin: 12px 16px;
+	font-size: 14px;
+	line-height: 1.5;
+}
+
+.athcons-map-container .leaflet-popup-content strong {
+	display: block;
+	margin-bottom: 4px;
+	font-size: 15px;
+}
+
+.athcons-map-container .leaflet-popup-content a {
+	color: #507F24;
+	text-decoration: none;
+}
+
+.athcons-map-container .leaflet-popup-content a:hover {
+	text-decoration: underline;
+}
+
+.athcons-map-container .leaflet-popup-tip-container {
+	margin-top: -1px;
 }

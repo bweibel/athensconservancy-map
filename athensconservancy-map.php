@@ -2,7 +2,7 @@
 /**
  * Plugin Name: Athens Conservancy — Interactive Map
  * Description: Interactive illustrated map block for displaying land preserves.
- * Version:     0.1.0
+ * Version:     0.2.0
  * Author:      Ben Weibel
  * Text Domain: athensconservancy
  * Requires WP: 6.4
@@ -18,7 +18,7 @@ if ( ! defined( 'ABSPATH' ) ) {
  * Scripts are registered here but only enqueued when the block is used.
  */
 function athcons_map_register_assets(): void {
-	$ver     = '0.1.0';
+	$ver     = '0.2.0';
 	$leaf_v  = '1.9.4';
 	$dir_url = plugin_dir_url( __FILE__ );
 
@@ -79,6 +79,88 @@ function athcons_map_block_init(): void {
 add_action( 'init', 'athcons_map_block_init' );
 
 /**
+ * Register ACF field group for map coordinates on the preserve CPT.
+ * Fields use CSS-style coordinates (x from left, y from top of image).
+ */
+function athcons_map_register_fields(): void {
+	if ( ! function_exists( 'acf_add_local_field_group' ) ) {
+		return;
+	}
+
+	acf_add_local_field_group( [
+		'key'      => 'group_athcons_map_coordinates',
+		'title'    => 'Map Coordinates',
+		'fields'   => [
+			[
+				'key'          => 'field_athcons_map_x',
+				'label'        => 'Map X',
+				'name'         => 'map_x',
+				'type'         => 'number',
+				'instructions' => 'Pixels from the left edge of the map illustration. Open the image in any editor and hover over the preserve location to find this value.',
+				'required'     => 0,
+				'min'          => 0,
+				'step'         => 1,
+			],
+			[
+				'key'          => 'field_athcons_map_y',
+				'label'        => 'Map Y',
+				'name'         => 'map_y',
+				'type'         => 'number',
+				'instructions' => 'Pixels from the top edge of the map illustration.',
+				'required'     => 0,
+				'min'          => 0,
+				'step'         => 1,
+			],
+		],
+		'location' => [
+			[
+				[
+					'param'    => 'post_type',
+					'operator' => '==',
+					'value'    => 'preserve',
+				],
+			],
+		],
+		'position' => 'side',
+	] );
+}
+add_action( 'acf/init', 'athcons_map_register_fields' );
+
+/**
+ * Query all published preserves that have both map coordinates set.
+ *
+ * @return array<int, array{id: int, name: string, url: string, x: float, y: float}>
+ */
+function athcons_map_get_preserves(): array {
+	$posts = get_posts( [
+		'post_type'      => 'preserve',
+		'posts_per_page' => -1,
+		'post_status'    => 'publish',
+	] );
+
+	$preserves = [];
+
+	foreach ( $posts as $post ) {
+		$x = get_field( 'map_x', $post->ID );
+		$y = get_field( 'map_y', $post->ID );
+
+		if ( $x === null || $x === '' || $y === null || $y === '' ) {
+			continue;
+		}
+
+		$preserves[] = [
+			'id'   => $post->ID,
+			'name' => $post->post_title,
+			'url'  => get_permalink( $post->ID ),
+			'x'    => (float) $x,
+			'y'    => (float) $y,
+		];
+	}
+
+	return $preserves;
+}
+
+/**
  * Server-side render callback for the interactive map block.
  *
  * @param array $attributes Block attributes.
@@ -95,15 +177,17 @@ function athcons_map_render_block( array $attributes ): string {
 		return '';
 	}
 
-	$unique_id = 'athcons-map-' . wp_unique_id();
+	$unique_id     = 'athcons-map-' . wp_unique_id();
+	$preserves_json = wp_json_encode( athcons_map_get_preserves() );
 
 	return sprintf(
-		'<div id="%s" class="athcons-map-container" data-map-image="%s" data-image-width="%d" data-image-height="%d" data-initial-zoom="%d" style="height:%dpx"></div>',
+		'<div id="%s" class="athcons-map-container" data-map-image="%s" data-image-width="%d" data-image-height="%d" data-initial-zoom="%d" style="height:%dpx"><script type="application/json" class="athcons-map-data">%s</script></div>',
 		esc_attr( $unique_id ),
 		$map_image,
 		$image_width,
 		$image_height,
 		$initial_zoom,
-		$map_height
+		$map_height,
+		$preserves_json
 	);
 }
