@@ -1,0 +1,22 @@
+{
+	"$schema": "https://schemas.wp.org/trunk/block.json",
+	"apiVersion": 3,
+	"name": "athensconservancy/interactive-map",
+	"version": "0.1.0",
+	"title": "Interactive Map",
+	"category": "embed",
+	"icon": "location-alt",
+	"description": "Interactive illustrated map for displaying land preserves.",
+	"textdomain": "athensconservancy",
+	"attributes": {
+		"mapImage":    { "type": "string",  "default": "" },
+		"imageWidth":  { "type": "number",  "default": 1000 },
+		"imageHeight": { "type": "number",  "default": 800 },
+		"mapHeight":   { "type": "number",  "default": 500 },
+		"initialZoom": { "type": "number",  "default": -2 }
+	},
+	"supports": {
+		"html": false,
+		"align": [ "wide", "full" ]
+	}
+}

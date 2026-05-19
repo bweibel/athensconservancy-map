@@ -1,0 +1,13 @@
+.athcons-map-container {
+	width: 100%;
+	background: #f0ede8;
+}
+
+/* Prevent Leaflet's default tile-layer cursor from showing on an image overlay */
+.athcons-map-container .leaflet-container {
+	cursor: grab;
+}
+
+.athcons-map-container .leaflet-container:active {
+	cursor: grabbing;
+}
