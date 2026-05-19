@@ -178,12 +178,16 @@ function athcons_map_render_block( array $attributes ): string {
 		return '';
 	}
 
-	$unique_id     = 'athcons-map-' . wp_unique_id();
+	$unique_id      = 'athcons-map-' . wp_unique_id();
 	$preserves_json = wp_json_encode( athcons_map_get_preserves() );
 
+	$align       = sanitize_html_class( $attributes['align'] ?? '' );
+	$align_class = $align ? ' align' . $align : '';
+
 	return sprintf(
-		'<div id="%s" class="athcons-map-container" data-map-image="%s" data-image-width="%d" data-image-height="%d" data-initial-zoom="%d" style="height:%dpx"><script type="application/json" class="athcons-map-data">%s</script></div>',
+		'<div id="%s" class="athcons-map-container%s" data-map-image="%s" data-image-width="%d" data-image-height="%d" data-initial-zoom="%d" style="height:%dpx"><script type="application/json" class="athcons-map-data">%s</script></div>',
 		esc_attr( $unique_id ),
+		$align_class,
 		$map_image,
 		$image_width,
 		$image_height,
