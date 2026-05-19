@@ -18,9 +18,9 @@ if ( ! defined( 'ABSPATH' ) ) {
  * Scripts are registered here but only enqueued when the block is used.
  */
 function athcons_map_register_assets(): void {
-	$ver     = '0.2.0';
 	$leaf_v  = '1.9.4';
 	$dir_url = plugin_dir_url( __FILE__ );
+	$dir     = plugin_dir_path( __FILE__ );
 
 	wp_register_style(
 		'athcons-leaflet',
@@ -33,7 +33,7 @@ function athcons_map_register_assets(): void {
 		'athcons-map',
 		$dir_url . 'assets/css/map.css',
 		[ 'athcons-leaflet' ],
-		$ver
+		filemtime( $dir . 'assets/css/map.css' )
 	);
 
 	wp_register_script(
@@ -48,7 +48,7 @@ function athcons_map_register_assets(): void {
 		'athcons-map-editor',
 		$dir_url . 'assets/js/block-editor.js',
 		[ 'wp-blocks', 'wp-element', 'wp-block-editor', 'wp-components', 'wp-i18n' ],
-		$ver,
+		filemtime( $dir . 'assets/js/block-editor.js' ),
 		true
 	);
 
@@ -56,7 +56,7 @@ function athcons_map_register_assets(): void {
 		'athcons-map-frontend',
 		$dir_url . 'assets/js/map-frontend.js',
 		[ 'athcons-leaflet' ],
-		$ver,
+		filemtime( $dir . 'assets/js/map-frontend.js' ),
 		true
 	);
 }
