@@ -12,8 +12,10 @@
 		"mapImage":    { "type": "string",  "default": "" },
 		"imageWidth":  { "type": "number",  "default": 1000 },
 		"imageHeight": { "type": "number",  "default": 800 },
-		"mapHeight":   { "type": "number",  "default": 500 },
-		"initialZoom": { "type": "number",  "default": -2 }
+		"mapHeight":      { "type": "number",  "default": 500 },
+		"initialZoom":    { "type": "number",  "default": -2 },
+		"maxHeight":      { "type": "number",  "default": 0 },
+		"maxHeightUnit":  { "type": "string",  "default": "vh" }
 	},
 	"supports": {
 		"html": false,

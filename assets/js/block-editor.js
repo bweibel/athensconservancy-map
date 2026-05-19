@@ -6,14 +6,18 @@
 	var MediaUploadCheck  = blockEditor.MediaUploadCheck;
 	var PanelBody         = components.PanelBody;
 	var Button            = components.Button;
+	var TextControl       = components.TextControl;
+	var ButtonGroup       = components.ButtonGroup;
 
 	blocks.registerBlockType( 'athensconservancy/interactive-map', {
 		edit: function ( props ) {
-			var attributes    = props.attributes;
-			var setAttributes = props.setAttributes;
-			var mapImage      = attributes.mapImage;
-			var imageWidth    = attributes.imageWidth;
-			var imageHeight   = attributes.imageHeight;
+			var attributes      = props.attributes;
+			var setAttributes   = props.setAttributes;
+			var mapImage        = attributes.mapImage;
+			var imageWidth      = attributes.imageWidth;
+			var imageHeight     = attributes.imageHeight;
+			var maxHeight       = attributes.maxHeight;
+			var maxHeightUnit   = attributes.maxHeightUnit;
 
 			var inspector = el(
 				InspectorControls,
@@ -55,6 +59,43 @@
 							style:         { marginTop: '8px', display: 'block' },
 						},
 						__( 'Remove Image', 'athensconservancy' )
+					),
+					el(
+						'div',
+						{ style: { marginTop: '16px' } },
+						el(
+							'label',
+							{ style: { display: 'block', marginBottom: '8px', fontWeight: 600, fontSize: '11px', textTransform: 'uppercase' } },
+							__( 'Max Height', 'athensconservancy' )
+						),
+						el(
+							'div',
+							{ style: { display: 'flex', gap: '8px', alignItems: 'flex-end' } },
+							el( TextControl, {
+								type:        'number',
+								value:       maxHeight || '',
+								min:         0,
+								placeholder: __( 'None', 'athensconservancy' ),
+								onChange:    function ( val ) {
+									setAttributes( { maxHeight: parseInt( val, 10 ) || 0 } );
+								},
+								style: { marginBottom: 0 },
+							} ),
+							el(
+								ButtonGroup,
+								null,
+								el( Button, {
+									variant:   maxHeightUnit === 'px' ? 'primary' : 'secondary',
+									size:      'small',
+									onClick:   function () { setAttributes( { maxHeightUnit: 'px' } ); },
+								}, 'px' ),
+								el( Button, {
+									variant:   maxHeightUnit === 'vh' ? 'primary' : 'secondary',
+									size:      'small',
+									onClick:   function () { setAttributes( { maxHeightUnit: 'vh' } ); },
+								}, 'vh' )
+							)
+						)
 					)
 				)
 			);

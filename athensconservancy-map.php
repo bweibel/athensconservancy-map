@@ -168,10 +168,14 @@ function athcons_map_get_preserves(): array {
  * @return string Block HTML.
  */
 function athcons_map_render_block( array $attributes ): string {
-	$map_image    = esc_url( $attributes['mapImage'] ?? '' );
-	$image_width  = absint( $attributes['imageWidth'] ?? 1000 );
-	$image_height = absint( $attributes['imageHeight'] ?? 800 );
-	$initial_zoom = intval( $attributes['initialZoom'] ?? -2 );
+	$map_image       = esc_url( $attributes['mapImage'] ?? '' );
+	$image_width     = absint( $attributes['imageWidth'] ?? 1000 );
+	$image_height    = absint( $attributes['imageHeight'] ?? 800 );
+	$initial_zoom    = intval( $attributes['initialZoom'] ?? -2 );
+	$max_height      = absint( $attributes['maxHeight'] ?? 0 );
+	$max_height_unit = in_array( $attributes['maxHeightUnit'] ?? 'vh', [ 'px', 'vh' ], true )
+		? $attributes['maxHeightUnit']
+		: 'vh';
 
 	if ( ! $map_image ) {
 		return '';
@@ -183,16 +187,20 @@ function athcons_map_render_block( array $attributes ): string {
 	$align       = sanitize_html_class( $attributes['align'] ?? '' );
 	$align_class = $align ? ' align' . $align : '';
 
+	$inline_style = 'aspect-ratio:' . $image_width . '/' . $image_height . ';';
+	if ( $max_height > 0 ) {
+		$inline_style .= 'max-height:' . $max_height . $max_height_unit . ';';
+	}
+
 	return sprintf(
-		'<div id="%s" class="athcons-map-container%s" data-map-image="%s" data-image-width="%d" data-image-height="%d" data-initial-zoom="%d" style="aspect-ratio:%d/%d"><script type="application/json" class="athcons-map-data">%s</script></div>',
+		'<div id="%s" class="athcons-map-container%s" data-map-image="%s" data-image-width="%d" data-image-height="%d" data-initial-zoom="%d" style="%s"><script type="application/json" class="athcons-map-data">%s</script></div>',
 		esc_attr( $unique_id ),
 		$align_class,
 		$map_image,
 		$image_width,
 		$image_height,
 		$initial_zoom,
-		$image_width,
-		$image_height,
+		esc_attr( $inline_style ),
 		$preserves_json
 	);
 }
