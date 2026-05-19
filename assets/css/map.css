@@ -12,6 +12,27 @@
 	cursor: grabbing;
 }
 
+/* Preserve name labels (permanent tooltips) */
+.athcons-map-label {
+	background: transparent;
+	border: none;
+	box-shadow: none;
+	color: #1E300D;
+	font-size: 13px;
+	font-weight: 600;
+	padding: 0;
+	white-space: nowrap;
+	text-shadow:
+		0 1px 3px #fff,
+		0 -1px 3px #fff,
+		1px 0 3px #fff,
+		-1px 0 3px #fff;
+}
+
+.athcons-map-label::before {
+	display: none;
+}
+
 /* Popup styles */
 .athcons-map-container .leaflet-popup-content-wrapper {
 	border-radius: 4px;

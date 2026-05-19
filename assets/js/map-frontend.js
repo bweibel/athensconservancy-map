@@ -46,9 +46,15 @@
 						fillOpacity: 0.9,
 					} );
 
+					marker.bindTooltip( p.name, {
+						permanent:  true,
+						direction:  'top',
+						offset:     [ 0, -10 ],
+						className:  'athcons-map-label',
+					} );
+
 					marker.bindPopup(
-						'<strong>' + p.name + '</strong>' +
-						'<br><a href="' + p.url + '">Learn more →</a>'
+						'<a href="' + p.url + '">Learn more →</a>'
 					);
 
 					marker.addTo( map );
