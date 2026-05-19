@@ -12,6 +12,19 @@
 	cursor: grabbing;
 }
 
+/* Marker hover effect */
+.athcons-map-container .leaflet-interactive {
+	transition: transform 0.15s ease, fill 0.15s ease;
+	transform-box: fill-box;
+	transform-origin: center;
+	cursor: pointer;
+}
+
+.athcons-map-container .leaflet-interactive:hover {
+	transform: scale(1.5);
+	fill: #3d6119;
+}
+
 /* Preserve name labels (permanent tooltips) */
 .athcons-map-label {
 	background: transparent;
@@ -52,9 +65,9 @@
 .athcons-popup-image {
 	display: block;
 	width: 100%;
-	min-width: 200px;
+	min-width: 300px;
+	height: 200px;
 	margin-bottom: 12px;
-	height: 100px;
 	object-fit: cover;
 
 }
