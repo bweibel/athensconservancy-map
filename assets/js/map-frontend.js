@@ -58,6 +58,20 @@
 					);
 
 					marker.addTo( map );
+
+					marker.on( 'popupopen', function () {
+						var tooltipEl = marker.getTooltip().getElement();
+						if ( tooltipEl ) {
+							tooltipEl.classList.add( 'is-active' );
+						}
+					} );
+
+					marker.on( 'popupclose', function () {
+						var tooltipEl = marker.getTooltip().getElement();
+						if ( tooltipEl ) {
+							tooltipEl.classList.remove( 'is-active' );
+						}
+					} );
 				} );
 			}
 		} );
