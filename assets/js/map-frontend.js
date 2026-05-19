@@ -49,7 +49,7 @@
 					marker.bindTooltip( p.name, {
 						permanent:  true,
 						direction:  'top',
-						offset:     [ 0, -10 ],
+						offset:     [ 0, -4 ],
 						className:  'athcons-map-label',
 					} );
 
