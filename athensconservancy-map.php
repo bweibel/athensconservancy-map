@@ -14,6 +14,38 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 /**
+ * Fallback CPT registration in case the theme or ACF doesn't register it first.
+ * Runs late on init so the theme always gets priority.
+ */
+function athcons_map_maybe_register_preserve_cpt(): void {
+	if ( post_type_exists( 'preserve' ) ) {
+		return;
+	}
+
+	register_post_type(
+		'preserve',
+		[
+			'labels'       => [
+				'name'          => __( 'Preserves', 'athensconservancy' ),
+				'singular_name' => __( 'Preserve', 'athensconservancy' ),
+				'add_new_item'  => __( 'Add New Preserve', 'athensconservancy' ),
+				'edit_item'     => __( 'Edit Preserve', 'athensconservancy' ),
+				'view_item'     => __( 'View Preserve', 'athensconservancy' ),
+				'search_items'  => __( 'Search Preserves', 'athensconservancy' ),
+				'not_found'     => __( 'No preserves found', 'athensconservancy' ),
+			],
+			'public'            => true,
+			'show_in_rest'      => true,
+			'menu_icon'         => 'dashicons-cloud',
+			'supports'          => [ 'title', 'editor', 'excerpt', 'thumbnail', 'custom-fields' ],
+			'has_archive'       => false,
+			'rewrite'           => [ 'slug' => 'preserve', 'with_front' => true ],
+		]
+	);
+}
+add_action( 'init', 'athcons_map_maybe_register_preserve_cpt', 99 );
+
+/**
  * Register all plugin scripts and styles.
  * Scripts are registered here but only enqueued when the block is used.
  */
