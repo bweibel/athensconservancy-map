@@ -15,7 +15,7 @@
 				crs:                L.CRS.Simple,
 				minZoom:            -4,
 				maxZoom:            2,
-				zoomSnap:           0.5,
+				zoomSnap:           0,
 				zoomDelta:          0.5,
 				attributionControl: false,
 			} );
