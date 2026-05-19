@@ -171,7 +171,6 @@ function athcons_map_render_block( array $attributes ): string {
 	$map_image    = esc_url( $attributes['mapImage'] ?? '' );
 	$image_width  = absint( $attributes['imageWidth'] ?? 1000 );
 	$image_height = absint( $attributes['imageHeight'] ?? 800 );
-	$map_height   = absint( $attributes['mapHeight'] ?? 500 );
 	$initial_zoom = intval( $attributes['initialZoom'] ?? -2 );
 
 	if ( ! $map_image ) {
@@ -185,14 +184,15 @@ function athcons_map_render_block( array $attributes ): string {
 	$align_class = $align ? ' align' . $align : '';
 
 	return sprintf(
-		'<div id="%s" class="athcons-map-container%s" data-map-image="%s" data-image-width="%d" data-image-height="%d" data-initial-zoom="%d" style="height:%dpx"><script type="application/json" class="athcons-map-data">%s</script></div>',
+		'<div id="%s" class="athcons-map-container%s" data-map-image="%s" data-image-width="%d" data-image-height="%d" data-initial-zoom="%d" style="aspect-ratio:%d/%d"><script type="application/json" class="athcons-map-data">%s</script></div>',
 		esc_attr( $unique_id ),
 		$align_class,
 		$map_image,
 		$image_width,
 		$image_height,
 		$initial_zoom,
-		$map_height,
+		$image_width,
+		$image_height,
 		$preserves_json
 	);
 }

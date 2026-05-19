@@ -1,19 +1,19 @@
 ( function ( blocks, element, blockEditor, components, i18n ) {
-	var el               = element.createElement;
-	var __               = i18n.__;
+	var el                = element.createElement;
+	var __                = i18n.__;
 	var InspectorControls = blockEditor.InspectorControls;
-	var MediaUpload      = blockEditor.MediaUpload;
-	var MediaUploadCheck = blockEditor.MediaUploadCheck;
-	var PanelBody        = components.PanelBody;
-	var Button           = components.Button;
-	var TextControl      = components.TextControl;
+	var MediaUpload       = blockEditor.MediaUpload;
+	var MediaUploadCheck  = blockEditor.MediaUploadCheck;
+	var PanelBody         = components.PanelBody;
+	var Button            = components.Button;
 
 	blocks.registerBlockType( 'athensconservancy/interactive-map', {
 		edit: function ( props ) {
-			var attributes  = props.attributes;
+			var attributes    = props.attributes;
 			var setAttributes = props.setAttributes;
-			var mapImage    = attributes.mapImage;
-			var mapHeight   = attributes.mapHeight;
+			var mapImage      = attributes.mapImage;
+			var imageWidth    = attributes.imageWidth;
+			var imageHeight   = attributes.imageHeight;
 
 			var inspector = el(
 				InspectorControls,
@@ -50,42 +50,36 @@
 							onClick: function () {
 								setAttributes( { mapImage: '', imageWidth: 1000, imageHeight: 800 } );
 							},
-							variant: 'link',
+							variant:       'link',
 							isDestructive: true,
-							style: { marginTop: '8px', display: 'block' },
+							style:         { marginTop: '8px', display: 'block' },
 						},
 						__( 'Remove Image', 'athensconservancy' )
-					),
-					el( TextControl, {
-						label: __( 'Map Height (px)', 'athensconservancy' ),
-						type:  'number',
-						value: mapHeight,
-						min:   200,
-						onChange: function ( val ) {
-							setAttributes( { mapHeight: parseInt( val, 10 ) || 500 } );
-						},
-					} )
+					)
 				)
 			);
+
+			var aspectRatio = imageWidth && imageHeight
+				? ( imageWidth / imageHeight )
+				: ( 4 / 3 );
 
 			var preview = el(
 				'div',
 				{
 					key:   'preview',
 					style: {
-						height:          mapHeight + 'px',
-						background:      '#f0ede8',
-						display:         'flex',
-						alignItems:      'center',
-						justifyContent:  'center',
-						overflow:        'hidden',
-						position:        'relative',
+						aspectRatio:    String( imageWidth ) + ' / ' + String( imageHeight ),
+						background:     '#f0ede8',
+						display:        'flex',
+						alignItems:     'center',
+						justifyContent: 'center',
+						overflow:       'hidden',
 					},
 				},
 				mapImage
 					? el( 'img', {
 						src:   mapImage,
-						style: { maxWidth: '100%', maxHeight: '100%', objectFit: 'contain' },
+						style: { width: '100%', height: '100%', objectFit: 'cover' },
 						alt:   '',
 					  } )
 					: el(
