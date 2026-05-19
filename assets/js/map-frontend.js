@@ -54,24 +54,11 @@
 					} );
 
 					marker.bindPopup(
-						'<a href="' + p.url + '">Learn more →</a>'
+						'<strong>' + p.name + '</strong>' +
+						'<br><a href="' + p.url + '">Learn more →</a>'
 					);
 
 					marker.addTo( map );
-
-					marker.on( 'popupopen', function () {
-						var tooltipEl = marker.getTooltip().getElement();
-						if ( tooltipEl ) {
-							tooltipEl.classList.add( 'is-active' );
-						}
-					} );
-
-					marker.on( 'popupclose', function () {
-						var tooltipEl = marker.getTooltip().getElement();
-						if ( tooltipEl ) {
-							tooltipEl.classList.remove( 'is-active' );
-						}
-					} );
 				} );
 			}
 		} );
