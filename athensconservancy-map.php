@@ -214,7 +214,8 @@ function athcons_map_render_block( array $attributes ): string {
 	}
 
 	$unique_id      = 'athcons-map-' . wp_unique_id();
-	$preserves_json = wp_json_encode( athcons_map_get_preserves() );
+	$show_preserves = $attributes['showPreserves'] ?? true;
+	$preserves_json = wp_json_encode( $show_preserves ? athcons_map_get_preserves() : [] );
 
 	$align       = sanitize_html_class( $attributes['align'] ?? '' );
 	$align_class = $align ? ' align' . $align : '';

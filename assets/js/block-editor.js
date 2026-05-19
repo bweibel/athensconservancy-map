@@ -8,6 +8,7 @@
 	var Button            = components.Button;
 	var TextControl       = components.TextControl;
 	var ButtonGroup       = components.ButtonGroup;
+	var ToggleControl     = components.ToggleControl;
 
 	blocks.registerBlockType( 'athensconservancy/interactive-map', {
 		edit: function ( props ) {
@@ -18,6 +19,7 @@
 			var imageHeight     = attributes.imageHeight;
 			var maxHeight       = attributes.maxHeight;
 			var maxHeightUnit   = attributes.maxHeightUnit;
+			var showPreserves   = attributes.showPreserves;
 
 			var inspector = el(
 				InspectorControls,
@@ -48,6 +50,11 @@
 							},
 						} )
 					),
+					el( ToggleControl, {
+						label:    __( 'Show Preserves', 'athensconservancy' ),
+						checked:  showPreserves,
+						onChange: function ( val ) { setAttributes( { showPreserves: val } ); },
+					} ),
 					mapImage && el(
 						Button,
 						{

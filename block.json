@@ -15,7 +15,8 @@
 		"mapHeight":      { "type": "number",  "default": 500 },
 		"initialZoom":    { "type": "number",  "default": -2 },
 		"maxHeight":      { "type": "number",  "default": 0 },
-		"maxHeightUnit":  { "type": "string",  "default": "vh" }
+		"maxHeightUnit":  { "type": "string",  "default": "vh" },
+		"showPreserves":  { "type": "boolean", "default": true }
 	},
 	"supports": {
 		"html": false,
