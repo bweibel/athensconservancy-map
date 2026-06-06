@@ -8,15 +8,17 @@
 	"icon": "location-alt",
 	"description": "Interactive illustrated map for displaying land preserves.",
 	"textdomain": "athensconservancy",
+	"editorScript": "athcons-map-editor",
+	"viewScript":   "athcons-map-frontend",
+	"style":        "athcons-map",
 	"attributes": {
-		"mapImage":    { "type": "string",  "default": "" },
-		"imageWidth":  { "type": "number",  "default": 1000 },
-		"imageHeight": { "type": "number",  "default": 800 },
-		"mapHeight":      { "type": "number",  "default": 500 },
-		"initialZoom":    { "type": "number",  "default": -2 },
-		"maxHeight":      { "type": "number",  "default": 0 },
-		"maxHeightUnit":  { "type": "string",  "default": "vh" },
-		"showPreserves":  { "type": "boolean", "default": true }
+		"mapImage":      { "type": "string",  "default": "" },
+		"imageWidth":    { "type": "number",  "default": 1000 },
+		"imageHeight":   { "type": "number",  "default": 800 },
+		"initialZoom":   { "type": "number",  "default": -2 },
+		"maxHeight":     { "type": "number",  "default": 0 },
+		"maxHeightUnit": { "type": "string",  "default": "vh" },
+		"showPreserves": { "type": "boolean", "default": true }
 	},
 	"supports": {
 		"html": false,

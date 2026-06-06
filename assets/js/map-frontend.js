@@ -1,4 +1,7 @@
 ( function () {
+	// Zoom level at which labels switch from hover-only to always-visible.
+	var LABEL_ZOOM_THRESHOLD = 0;
+
 	function initMaps() {
 		document.querySelectorAll( '.athcons-map-container' ).forEach( function ( el ) {
 			var src    = el.dataset.mapImage;
@@ -29,40 +32,155 @@
 
 			// Render preserve pins from inline JSON.
 			var dataEl = el.querySelector( '.athcons-map-data' );
-			if ( dataEl ) {
-				var preserves = JSON.parse( dataEl.textContent || '[]' );
+			if ( ! dataEl ) {
+				return;
+			}
 
-				preserves.forEach( function ( p ) {
-					// ACF stores CSS-style coordinates (x from left, y from top).
-					// Convert to Leaflet CRS.Simple (y increases upward from bottom).
-					var lat = height - p.y;
-					var lng = p.x;
+			var preserves = JSON.parse( dataEl.textContent || '[]' );
+			// Store marker refs for tooltip toggling and sidebar interaction.
+			var pins = [];
 
-					var marker = L.circleMarker( [ lat, lng ], {
-						radius:      8,
-						color:       '#ffffff',
-						weight:      2,
-						fillColor:   '#507F24',
-						fillOpacity: 0.9,
-					} );
+			preserves.forEach( function ( p ) {
+				// ACF stores CSS-style coordinates (x from left, y from top).
+				// Convert to Leaflet CRS.Simple (y increases upward from bottom).
+				var lat = height - p.y;
+				var lng = p.x;
 
-					marker.bindTooltip( p.name, {
-						permanent:  true,
+				var marker = L.circleMarker( [ lat, lng ], {
+					radius:      8,
+					color:       '#ffffff',
+					weight:      2,
+					fillColor:   '#507F24',
+					fillOpacity: 0.9,
+				} );
+
+				var popup = document.createElement( 'div' );
+				if ( p.thumbnail ) {
+					var img = document.createElement( 'img' );
+					img.src       = p.thumbnail;
+					img.alt       = '';
+					img.className = 'athcons-popup-image';
+					popup.appendChild( img );
+				}
+				var strong = document.createElement( 'strong' );
+				strong.textContent = p.name;
+				popup.appendChild( strong );
+				var link = document.createElement( 'a' );
+				link.href        = p.url;
+				link.textContent = 'Learn more →';
+				popup.appendChild( link );
+
+				marker.bindPopup( popup );
+				marker.addTo( map );
+
+				pins.push( { id: p.id, marker: marker, name: p.name } );
+			} );
+
+			// Toggle tooltip permanence based on zoom level.
+			function updateTooltips() {
+				var permanent = map.getZoom() >= LABEL_ZOOM_THRESHOLD;
+
+				pins.forEach( function ( pin ) {
+					pin.marker.unbindTooltip();
+					pin.marker.bindTooltip( pin.name, {
+						permanent:  permanent,
 						direction:  'top',
 						offset:     [ 0, -4 ],
 						className:  'athcons-map-label',
 					} );
-
-					var popupContent =
-						( p.thumbnail ? '<img src="' + p.thumbnail + '" alt="" class="athcons-popup-image">' : '' ) +
-						'<strong>' + p.name + '</strong>' +
-						'<a href="' + p.url + '">Learn more →</a>';
-
-					marker.bindPopup( popupContent );
-
-					marker.addTo( map );
+					if ( permanent ) {
+						pin.marker.openTooltip();
+					}
 				} );
 			}
+
+			map.on( 'zoomend', updateTooltips );
+			updateTooltips();
+
+			// Sidebar open/close with a Leaflet control as the re-open trigger.
+			var wrapper = el.parentElement;
+			var sidebar = wrapper ? wrapper.querySelector( '.athcons-map-sidebar' ) : null;
+
+			if ( sidebar ) {
+				// Leaflet control that re-opens the sidebar from inside the map.
+				var ExpandControl = L.Control.extend( {
+					options: { position: 'topright' },
+					onAdd: function () {
+						var btn = L.DomUtil.create( 'button', 'athcons-sidebar-expand-btn' );
+						btn.setAttribute( 'aria-label', 'Show preserve list' );
+						btn.innerHTML = 'Preserves &#8250;';
+						L.DomEvent.on( btn, 'click', function ( e ) {
+							L.DomEvent.stopPropagation( e );
+							openSidebar();
+						} );
+						return btn;
+					},
+				} );
+				var expandControl = new ExpandControl();
+
+				function openSidebar() {
+					sidebar.classList.remove( 'is-collapsed' );
+					expandControl.remove();
+					setTimeout( function () { map.invalidateSize(); }, 260 );
+				}
+
+				function closeSidebar() {
+					sidebar.classList.add( 'is-collapsed' );
+					expandControl.addTo( map );
+					setTimeout( function () { map.invalidateSize(); }, 260 );
+				}
+
+				// Collapse button lives in the sidebar header.
+				var collapseBtn = document.createElement( 'button' );
+				collapseBtn.className = 'athcons-map-sidebar__toggle';
+				collapseBtn.setAttribute( 'aria-label', 'Collapse preserve list' );
+				collapseBtn.innerHTML =
+					'<span>Preserves</span>' +
+					'<span>&#8249;</span>';
+				sidebar.insertBefore( collapseBtn, sidebar.firstChild );
+				collapseBtn.addEventListener( 'click', closeSidebar );
+			}
+
+			// Wire up sidebar list items.
+			var sidebarLinks = wrapper
+				? wrapper.querySelectorAll( '.athcons-map-sidebar a[data-preserve-id]' )
+				: [];
+
+			sidebarLinks.forEach( function ( link ) {
+				link.addEventListener( 'click', function ( e ) {
+					e.preventDefault();
+					var id  = parseInt( link.dataset.preserveId, 10 );
+					var pin = pins.find( function ( p ) { return p.id === id; } );
+					if ( pin ) {
+						map.setView(
+							pin.marker.getLatLng(),
+							Math.max( map.getZoom(), LABEL_ZOOM_THRESHOLD )
+						);
+						pin.marker.openPopup();
+					}
+				} );
+			} );
+
+			// Highlight the active sidebar item when a popup opens/closes.
+			map.on( 'popupopen', function ( e ) {
+				var latlng = e.popup.getLatLng();
+				sidebarLinks.forEach( function ( l ) { l.classList.remove( 'is-active' ); } );
+				var activePin = pins.find( function ( p ) {
+					return p.marker.getLatLng().equals( latlng );
+				} );
+				if ( activePin ) {
+					var activeLink = wrapper.querySelector(
+						'.athcons-map-sidebar a[data-preserve-id="' + activePin.id + '"]'
+					);
+					if ( activeLink ) {
+						activeLink.classList.add( 'is-active' );
+					}
+				}
+			} );
+
+			map.on( 'popupclose', function () {
+				sidebarLinks.forEach( function ( l ) { l.classList.remove( 'is-active' ); } );
+			} );
 		} );
 	}
 

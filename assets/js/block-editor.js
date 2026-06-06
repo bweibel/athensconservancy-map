@@ -50,11 +50,15 @@
 							},
 						} )
 					),
-					el( ToggleControl, {
-						label:    __( 'Show Preserves', 'athensconservancy' ),
-						checked:  showPreserves,
-						onChange: function ( val ) { setAttributes( { showPreserves: val } ); },
-					} ),
+					el(
+						'div',
+						{ style: { marginTop: '16px' } },
+						el( ToggleControl, {
+							label:    __( 'Show Preserves', 'athensconservancy' ),
+							checked:  showPreserves,
+							onChange: function ( val ) { setAttributes( { showPreserves: val } ); },
+						} )
+					),
 					mapImage && el(
 						Button,
 						{

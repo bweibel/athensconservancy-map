@@ -100,20 +100,28 @@ add_action( 'init', 'athcons_map_register_assets' );
 function athcons_map_block_init(): void {
 	register_block_type(
 		__DIR__ . '/block.json',
-		[
-			'editor_script'   => 'athcons-map-editor',
-			'view_script'     => 'athcons-map-frontend',
-			'style'           => 'athcons-map',
-			'render_callback' => 'athcons_map_render_block',
-		]
+		[ 'render_callback' => 'athcons_map_render_block' ]
 	);
 }
 add_action( 'init', 'athcons_map_block_init' );
 
 /**
- * Register ACF field group for map coordinates on the preserve CPT.
- * Fields use CSS-style coordinates (x from left, y from top of image).
+ * Warn editors when ACF is inactive and coordinate fields won't appear.
  */
+function athcons_map_acf_missing_notice(): void {
+	if ( function_exists( 'acf_add_local_field_group' ) ) {
+		return;
+	}
+	$screen = get_current_screen();
+	if ( ! $screen || $screen->post_type !== 'preserve' ) {
+		return;
+	}
+	echo '<div class="notice notice-warning"><p>' .
+		esc_html__( 'Athens Conservancy Map: Advanced Custom Fields is not active. Map coordinate fields will not appear on this post.', 'athensconservancy' ) .
+		'</p></div>';
+}
+add_action( 'admin_notices', 'athcons_map_acf_missing_notice' );
+
 function athcons_map_register_fields(): void {
 	if ( ! function_exists( 'acf_add_local_field_group' ) ) {
 		return;
@@ -168,6 +176,8 @@ function athcons_map_get_preserves(): array {
 		'post_type'      => 'preserve',
 		'posts_per_page' => -1,
 		'post_status'    => 'publish',
+		'orderby'        => 'title',
+		'order'          => 'ASC',
 	] );
 
 	$preserves = [];
@@ -215,7 +225,8 @@ function athcons_map_render_block( array $attributes ): string {
 
 	$unique_id      = 'athcons-map-' . wp_unique_id();
 	$show_preserves = $attributes['showPreserves'] ?? true;
-	$preserves_json = wp_json_encode( $show_preserves ? athcons_map_get_preserves() : [] );
+	$preserves      = $show_preserves ? athcons_map_get_preserves() : [];
+	$preserves_json = wp_json_encode( $preserves );
 
 	$align       = sanitize_html_class( $attributes['align'] ?? '' );
 	$align_class = $align ? ' align' . $align : '';
@@ -225,15 +236,30 @@ function athcons_map_render_block( array $attributes ): string {
 		$inline_style .= 'max-height:' . $max_height . $max_height_unit . ';';
 	}
 
+	$sidebar = '';
+	if ( $show_preserves && ! empty( $preserves ) ) {
+		$items = '';
+		foreach ( $preserves as $preserve ) {
+			$items .= sprintf(
+				'<li><a href="%s" data-preserve-id="%d">%s</a></li>',
+				esc_url( $preserve['url'] ),
+				absint( $preserve['id'] ),
+				esc_html( $preserve['name'] )
+			);
+		}
+		$sidebar = '<aside class="athcons-map-sidebar"><div class="athcons-map-sidebar__list"><ul>' . $items . '</ul></div></aside>';
+	}
+
 	return sprintf(
-		'<div id="%s" class="athcons-map-container%s" data-map-image="%s" data-image-width="%d" data-image-height="%d" data-initial-zoom="%d" style="%s"><script type="application/json" class="athcons-map-data">%s</script></div>',
-		esc_attr( $unique_id ),
+		'<div class="athcons-map-wrapper%s"><div id="%s" class="athcons-map-container" data-map-image="%s" data-image-width="%d" data-image-height="%d" data-initial-zoom="%d" style="%s"><script type="application/json" class="athcons-map-data">%s</script></div>%s</div>',
 		$align_class,
+		esc_attr( $unique_id ),
 		$map_image,
 		$image_width,
 		$image_height,
 		$initial_zoom,
 		esc_attr( $inline_style ),
-		$preserves_json
+		$preserves_json,
+		$sidebar
 	);
 }
