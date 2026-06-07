@@ -46,13 +46,16 @@
 				var lat = height - p.y;
 				var lng = p.x;
 
-				var marker = L.circleMarker( [ lat, lng ], {
-					radius:      8,
-					color:       '#ffffff',
-					weight:      2,
-					fillColor:   '#507F24',
-					fillOpacity: 0.9,
+				var icon = L.divIcon( {
+					html:          '<svg width="36" height="41" viewBox="0 0 16 18" xmlns="http://www.w3.org/2000/svg"><polygon points="8,1 15,17 1,17" class="athcons-pin-shape"/><text x="8" y="14" class="athcons-pin-number" text-anchor="middle">' + p.order + '</text></svg>',
+					className:     'athcons-map-pin',
+					iconSize:      [ 36, 41 ],
+					iconAnchor:    [ 18, 41 ],
+					popupAnchor:   [ 0, -43 ],
+					tooltipAnchor: [ 0, -43 ],
 				} );
+
+				var marker = L.marker( [ lat, lng ], { icon: icon } );
 
 				var popup = document.createElement( 'div' );
 				if ( p.thumbnail ) {
@@ -147,10 +150,11 @@
 				: [];
 
 			sidebarLinks.forEach( function ( link ) {
+				var id  = parseInt( link.dataset.preserveId, 10 );
+				var pin = pins.find( function ( p ) { return p.id === id; } );
+
 				link.addEventListener( 'click', function ( e ) {
 					e.preventDefault();
-					var id  = parseInt( link.dataset.preserveId, 10 );
-					var pin = pins.find( function ( p ) { return p.id === id; } );
 					if ( pin ) {
 						map.setView(
 							pin.marker.getLatLng(),
@@ -159,12 +163,28 @@
 						pin.marker.openPopup();
 					}
 				} );
+
+				link.addEventListener( 'mouseenter', function () {
+					if ( pin ) {
+						pin.marker.getElement().classList.add( 'is-highlighted' );
+					}
+				} );
+
+				link.addEventListener( 'mouseleave', function () {
+					if ( pin ) {
+						pin.marker.getElement().classList.remove( 'is-highlighted' );
+					}
+				} );
 			} );
 
-			// Highlight the active sidebar item when a popup opens/closes.
+			// Highlight the active sidebar item and marker when a popup opens/closes.
 			map.on( 'popupopen', function ( e ) {
 				var latlng = e.popup.getLatLng();
 				sidebarLinks.forEach( function ( l ) { l.classList.remove( 'is-active' ); } );
+				pins.forEach( function ( p ) {
+					var el = p.marker.getElement();
+					if ( el ) { el.classList.remove( 'is-active' ); }
+				} );
 				var activePin = pins.find( function ( p ) {
 					return p.marker.getLatLng().equals( latlng );
 				} );
@@ -172,14 +192,18 @@
 					var activeLink = wrapper.querySelector(
 						'.athcons-map-sidebar a[data-preserve-id="' + activePin.id + '"]'
 					);
-					if ( activeLink ) {
-						activeLink.classList.add( 'is-active' );
-					}
+					if ( activeLink ) { activeLink.classList.add( 'is-active' ); }
+					var el = activePin.marker.getElement();
+					if ( el ) { el.classList.add( 'is-active' ); }
 				}
 			} );
 
 			map.on( 'popupclose', function () {
 				sidebarLinks.forEach( function ( l ) { l.classList.remove( 'is-active' ); } );
+				pins.forEach( function ( p ) {
+					var el = p.marker.getElement();
+					if ( el ) { el.classList.remove( 'is-active' ); }
+				} );
 			} );
 		} );
 	}

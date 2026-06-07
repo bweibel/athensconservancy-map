@@ -197,6 +197,7 @@ function athcons_map_get_preserves(): array {
 			'x'         => (float) $x,
 			'y'         => (float) $y,
 			'thumbnail' => get_the_post_thumbnail_url( $post->ID, 'thumbnail' ) ?: '',
+			'order'     => count( $preserves ) + 1,
 		];
 	}
 
@@ -241,9 +242,10 @@ function athcons_map_render_block( array $attributes ): string {
 		$items = '';
 		foreach ( $preserves as $preserve ) {
 			$items .= sprintf(
-				'<li><a href="%s" data-preserve-id="%d">%s</a></li>',
+				'<li><a href="%s" data-preserve-id="%d"><span class="athcons-sidebar-number">%d </span>%s</a></li>',
 				esc_url( $preserve['url'] ),
 				absint( $preserve['id'] ),
+				absint( $preserve['order'] ),
 				esc_html( $preserve['name'] )
 			);
 		}

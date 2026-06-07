@@ -6,7 +6,7 @@
 .athcons-map-container {
 	flex: 1 1 auto;
 	min-width: 0;
-	background: #f0ede8;
+	background: #fff;
 }
 
 .athcons-map-sidebar {
@@ -99,6 +99,12 @@
 	color: #fff;
 }
 
+.athcons-sidebar-number {
+	display: inline-block;
+	min-width: 1.8em;
+	font-variant-numeric: tabular-nums;
+}
+
 /* Prevent Leaflet's default tile-layer cursor on image overlay */
 .athcons-map-container .leaflet-container {
 	cursor: grab;
@@ -108,17 +114,43 @@
 	cursor: grabbing;
 }
 
-/* Marker hover effect */
-.athcons-map-container .leaflet-interactive {
-	transition: transform 0.15s ease, fill 0.15s ease;
-	transform-box: fill-box;
-	transform-origin: center;
+/* Marker styles */
+.athcons-map-pin {
+	background: none;
+	border: none;
 	cursor: pointer;
 }
 
-.athcons-map-container .leaflet-interactive:hover {
+.athcons-map-pin svg {
+	transition: transform 0.15s ease;
+	transform-origin: bottom center;
+	display: block;
+}
+
+.athcons-map-pin:hover svg,
+.athcons-map-pin.is-active svg,
+.athcons-map-pin.is-highlighted svg {
 	transform: scale(1.5);
+}
+
+.athcons-pin-shape {
+	fill:           #507F24;
+	stroke:         #ffffff;
+	stroke-width:   1;
+	stroke-linejoin: round;
+	transition: fill 0.15s ease;
+}
+
+.athcons-map-pin:hover .athcons-pin-shape {
 	fill: #3d6119;
+}
+
+.athcons-pin-number {
+	fill: #fff;
+	font-size: 6px;
+	font-weight: 700;
+	font-family: sans-serif;
+	pointer-events: none;
 }
 
 /* Preserve name labels (permanent tooltips) */
@@ -127,7 +159,7 @@
 	border: none;
 	box-shadow: none;
 	color: #1E300D;
-	font-size: 13px;
+	font-size: 14px;
 	font-weight: 600;
 	padding: 0;
 	white-space: nowrap;
