@@ -40,6 +40,29 @@
 			// Store marker refs for tooltip toggling and sidebar interaction.
 			var pins = [];
 
+			// Hover-to-open popups: a short close delay lets the cursor travel
+			// from the marker into the popup (e.g. to click "Learn more")
+			// without it snapping shut. A popup opened by click/sidebar is
+			// "pinned" so it stays put until explicitly dismissed.
+			var popupCloseTimer = null;
+			var popupPinned     = false;
+
+			function cancelPopupClose() {
+				if ( popupCloseTimer ) {
+					clearTimeout( popupCloseTimer );
+					popupCloseTimer = null;
+				}
+			}
+
+			function schedulePopupClose() {
+				cancelPopupClose();
+				popupCloseTimer = setTimeout( function () {
+					if ( ! popupPinned ) {
+						map.closePopup();
+					}
+				}, 250 );
+			}
+
 			preserves.forEach( function ( p ) {
 				// ACF stores CSS-style coordinates (x from left, y from top).
 				// Convert to Leaflet CRS.Simple (y increases upward from bottom).
@@ -82,6 +105,17 @@
 
 				marker.bindPopup( popup );
 				marker.addTo( map );
+
+				// Open the popup on hover; a click pins it open.
+				marker.on( 'mouseover', function () {
+					cancelPopupClose();
+					popupPinned = false;
+					if ( ! marker.isPopupOpen() ) {
+						marker.openPopup();
+					}
+				} );
+				marker.on( 'mouseout', schedulePopupClose );
+				marker.on( 'click', function () { popupPinned = true; } );
 
 				pins.push( { id: p.id, marker: marker, name: p.name } );
 			} );
@@ -193,6 +227,8 @@
 							pin.marker.getLatLng(),
 							Math.max( map.getZoom(), LABEL_ZOOM_THRESHOLD )
 						);
+						cancelPopupClose();
+						popupPinned = true;
 						pin.marker.openPopup();
 					}
 				}
@@ -226,6 +262,14 @@
 
 			// Highlight the active sidebar item and marker when a popup opens/closes.
 			map.on( 'popupopen', function ( e ) {
+				// Keep a hover-opened popup alive while the cursor is over it,
+				// and let it close shortly after the cursor leaves.
+				var popupEl = e.popup.getElement();
+				if ( popupEl ) {
+					popupEl.addEventListener( 'mouseenter', cancelPopupClose );
+					popupEl.addEventListener( 'mouseleave', schedulePopupClose );
+				}
+
 				var latlng = e.popup.getLatLng();
 				sidebarLinks.forEach( function ( l ) { l.classList.remove( 'is-active' ); } );
 				pins.forEach( function ( p ) {
@@ -246,6 +290,8 @@
 			} );
 
 			map.on( 'popupclose', function () {
+				cancelPopupClose();
+				popupPinned = false;
 				sidebarLinks.forEach( function ( l ) { l.classList.remove( 'is-active' ); } );
 				pins.forEach( function ( p ) {
 					var el = p.marker.getElement();
