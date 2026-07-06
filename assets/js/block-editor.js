@@ -1,27 +1,18 @@
-( function ( blocks, element, blockEditor, components, i18n ) {
-	var el                = element.createElement;
-	var __                = i18n.__;
-	var InspectorControls = blockEditor.InspectorControls;
-	var MediaUpload       = blockEditor.MediaUpload;
-	var MediaUploadCheck  = blockEditor.MediaUploadCheck;
-	var PanelBody         = components.PanelBody;
-	var Button            = components.Button;
-	var TextControl       = components.TextControl;
-	var ButtonGroup       = components.ButtonGroup;
-	var ToggleControl     = components.ToggleControl;
+( ( blocks, element, blockEditor, components, i18n ) => {
+	const el                = element.createElement;
+	const __                = i18n.__;
+	const InspectorControls = blockEditor.InspectorControls;
+	const MediaUpload       = blockEditor.MediaUpload;
+	const MediaUploadCheck  = blockEditor.MediaUploadCheck;
+	const PanelBody         = components.PanelBody;
+	const Button            = components.Button;
+	const TextControl       = components.TextControl;
+	const ButtonGroup       = components.ButtonGroup;
+	const ToggleControl     = components.ToggleControl;
 
 	blocks.registerBlockType( 'athensconservancy/interactive-map', {
-		edit: function ( props ) {
-			var attributes      = props.attributes;
-			var setAttributes   = props.setAttributes;
-			var mapImage        = attributes.mapImage;
-			var imageWidth      = attributes.imageWidth;
-			var imageHeight     = attributes.imageHeight;
-			var maxHeight       = attributes.maxHeight;
-			var maxHeightUnit   = attributes.maxHeightUnit;
-			var showPreserves   = attributes.showPreserves;
-
-			var inspector = el(
+		edit: ( { attributes: { mapImage, imageWidth, imageHeight, maxHeight, maxHeightUnit, showPreserves, showEasements }, setAttributes } ) => {
+			const inspector = el(
 				InspectorControls,
 				{ key: 'inspector' },
 				el(
@@ -31,23 +22,21 @@
 						MediaUploadCheck,
 						null,
 						el( MediaUpload, {
-							onSelect: function ( media ) {
+							onSelect: ( media ) => {
 								setAttributes( {
 									mapImage:    media.url,
-									imageWidth:  media.width  || attributes.imageWidth,
-									imageHeight: media.height || attributes.imageHeight,
+									imageWidth:  media.width  || imageWidth,
+									imageHeight: media.height || imageHeight,
 								} );
 							},
 							allowedTypes: [ 'image' ],
-							render: function ( obj ) {
-								return el(
-									Button,
-									{ onClick: obj.open, variant: 'secondary' },
-									mapImage
-										? __( 'Change Map Image', 'athensconservancy' )
-										: __( 'Select Map Image', 'athensconservancy' )
-								);
-							},
+							render: ( obj ) => el(
+								Button,
+								{ onClick: obj.open, variant: 'secondary' },
+								mapImage
+									? __( 'Change Map Image', 'athensconservancy' )
+									: __( 'Select Map Image', 'athensconservancy' )
+							),
 						} )
 					),
 					el(
@@ -56,15 +45,22 @@
 						el( ToggleControl, {
 							label:    __( 'Show Preserves', 'athensconservancy' ),
 							checked:  showPreserves,
-							onChange: function ( val ) { setAttributes( { showPreserves: val } ); },
+							onChange: ( val ) => setAttributes( { showPreserves: val } ),
+						} )
+					),
+					el(
+						'div',
+						{ style: { marginTop: '8px' } },
+						el( ToggleControl, {
+							label:    __( 'Show Easements', 'athensconservancy' ),
+							checked:  showEasements,
+							onChange: ( val ) => setAttributes( { showEasements: val } ),
 						} )
 					),
 					mapImage && el(
 						Button,
 						{
-							onClick: function () {
-								setAttributes( { mapImage: '', imageWidth: 1000, imageHeight: 800 } );
-							},
+							onClick:       () => setAttributes( { mapImage: '', imageWidth: 1000, imageHeight: 800 } ),
 							variant:       'link',
 							isDestructive: true,
 							style:         { marginTop: '8px', display: 'block' },
@@ -87,23 +83,21 @@
 								value:       maxHeight || '',
 								min:         0,
 								placeholder: __( 'None', 'athensconservancy' ),
-								onChange:    function ( val ) {
-									setAttributes( { maxHeight: parseInt( val, 10 ) || 0 } );
-								},
-								style: { marginBottom: 0 },
+								onChange:    ( val ) => setAttributes( { maxHeight: parseInt( val, 10 ) || 0 } ),
+								style:       { marginBottom: 0 },
 							} ),
 							el(
 								ButtonGroup,
 								null,
 								el( Button, {
-									variant:   maxHeightUnit === 'px' ? 'primary' : 'secondary',
-									size:      'small',
-									onClick:   function () { setAttributes( { maxHeightUnit: 'px' } ); },
+									variant: maxHeightUnit === 'px' ? 'primary' : 'secondary',
+									size:    'small',
+									onClick: () => setAttributes( { maxHeightUnit: 'px' } ),
 								}, 'px' ),
 								el( Button, {
-									variant:   maxHeightUnit === 'vh' ? 'primary' : 'secondary',
-									size:      'small',
-									onClick:   function () { setAttributes( { maxHeightUnit: 'vh' } ); },
+									variant: maxHeightUnit === 'vh' ? 'primary' : 'secondary',
+									size:    'small',
+									onClick: () => setAttributes( { maxHeightUnit: 'vh' } ),
 								}, 'vh' )
 							)
 						)
@@ -111,16 +105,12 @@
 				)
 			);
 
-			var aspectRatio = imageWidth && imageHeight
-				? ( imageWidth / imageHeight )
-				: ( 4 / 3 );
-
-			var preview = el(
+			const preview = el(
 				'div',
 				{
 					key:   'preview',
 					style: {
-						aspectRatio:    String( imageWidth ) + ' / ' + String( imageHeight ),
+						aspectRatio:    `${imageWidth} / ${imageHeight}`,
 						background:     '#f0ede8',
 						display:        'flex',
 						alignItems:     'center',
@@ -144,9 +134,7 @@
 			return [ inspector, preview ];
 		},
 
-		save: function () {
-			return null; // Dynamic block — rendered by PHP.
-		},
+		save: () => null, // Dynamic block — rendered by PHP.
 	} );
 } )(
 	wp.blocks,

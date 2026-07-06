@@ -68,16 +68,49 @@
 				var strong = document.createElement( 'strong' );
 				strong.textContent = p.name;
 				popup.appendChild( strong );
-				var link = document.createElement( 'a' );
-				link.href        = p.url;
-				link.textContent = 'Learn more →';
-				popup.appendChild( link );
+				if ( p.url ) {
+					var link = document.createElement( 'a' );
+					link.href        = p.url;
+					link.textContent = 'Learn more →';
+					popup.appendChild( link );
+				} else if ( p.permissionRequired ) {
+					var note = document.createElement( 'span' );
+					note.className   = 'athcons-popup-note';
+					note.textContent = 'Access by permission only';
+					popup.appendChild( note );
+				}
 
 				marker.bindPopup( popup );
 				marker.addTo( map );
 
 				pins.push( { id: p.id, marker: marker, name: p.name } );
 			} );
+
+			// Render easement pins from inline JSON.
+			var easementsEl = el.querySelector( '.athcons-map-easements' );
+			if ( easementsEl ) {
+				var easements = JSON.parse( easementsEl.textContent || '[]' );
+				easements.forEach( function ( e ) {
+					var lat = height - e.y;
+					var lng = e.x;
+
+					var icon = L.divIcon( {
+						html:        '<svg width="16" height="16" viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg"><circle cx="10" cy="10" r="8.5" class="athcons-pin-circle"/></svg>',
+						className:   'athcons-easement-pin',
+						iconSize:    [ 16, 16 ],
+						iconAnchor:  [ 8, 8 ],
+						tooltipAnchor: [ 0, -10 ],
+					} );
+
+					var marker = L.marker( [ lat, lng ], { icon: icon } );
+					marker.bindTooltip( e.name, {
+						permanent:  false,
+						direction:  'top',
+						className:  'athcons-map-label',
+					} );
+					marker.addTo( map );
+				} );
+			}
 
 			// Toggle tooltip permanence based on zoom level.
 			function updateTooltips() {
@@ -146,14 +179,14 @@
 
 			// Wire up sidebar list items.
 			var sidebarLinks = wrapper
-				? wrapper.querySelectorAll( '.athcons-map-sidebar a[data-preserve-id]' )
+				? wrapper.querySelectorAll( '.athcons-map-sidebar [data-preserve-id]' )
 				: [];
 
 			sidebarLinks.forEach( function ( link ) {
 				var id  = parseInt( link.dataset.preserveId, 10 );
 				var pin = pins.find( function ( p ) { return p.id === id; } );
 
-				link.addEventListener( 'click', function ( e ) {
+				function focusPin( e ) {
 					e.preventDefault();
 					if ( pin ) {
 						map.setView(
@@ -162,17 +195,31 @@
 						);
 						pin.marker.openPopup();
 					}
+				}
+
+				link.addEventListener( 'click', focusPin );
+
+				// Permission-required items are role="button" spans; support
+				// keyboard activation via Enter/Space.
+				link.addEventListener( 'keydown', function ( e ) {
+					if ( e.key === 'Enter' || e.key === ' ' ) {
+						focusPin( e );
+					}
 				} );
 
 				link.addEventListener( 'mouseenter', function () {
 					if ( pin ) {
 						pin.marker.getElement().classList.add( 'is-highlighted' );
+						pin.marker.openTooltip();
 					}
 				} );
 
 				link.addEventListener( 'mouseleave', function () {
 					if ( pin ) {
 						pin.marker.getElement().classList.remove( 'is-highlighted' );
+						if ( map.getZoom() < LABEL_ZOOM_THRESHOLD ) {
+							pin.marker.closeTooltip();
+						}
 					}
 				} );
 			} );
@@ -190,7 +237,7 @@
 				} );
 				if ( activePin ) {
 					var activeLink = wrapper.querySelector(
-						'.athcons-map-sidebar a[data-preserve-id="' + activePin.id + '"]'
+						'.athcons-map-sidebar [data-preserve-id="' + activePin.id + '"]'
 					);
 					if ( activeLink ) { activeLink.classList.add( 'is-active' ); }
 					var el = activePin.marker.getElement();

@@ -82,7 +82,7 @@
 	padding: 8px 0;
 }
 
-.athcons-map-sidebar li a {
+.athcons-map-sidebar .athcons-sidebar-item {
 	display: block;
 	padding: 8px 16px;
 	color: #1E300D;
@@ -90,13 +90,29 @@
 	font-weight: 500;
 	text-decoration: none;
 	white-space: nowrap;
+	cursor: pointer;
 	transition: background 0.15s ease, color 0.15s ease;
 }
 
-.athcons-map-sidebar li a:hover,
-.athcons-map-sidebar li a.is-active {
+.athcons-map-sidebar .athcons-sidebar-item:hover,
+.athcons-map-sidebar .athcons-sidebar-item.is-active {
 	background: #507F24;
 	color: #fff;
+}
+
+/* Permission-required preserves: no page link, marked with a lock */
+.athcons-map-sidebar .athcons-sidebar-item.is-permission-required::after {
+	content: " \1F512";
+	font-size: 11px;
+	opacity: 0.6;
+}
+
+.athcons-popup-note {
+	display: inline-block;
+	padding-inline: 1em;
+	font-size: 13px;
+	font-style: italic;
+	color: #5c5750;
 }
 
 .athcons-sidebar-number {
@@ -153,6 +169,34 @@
 	pointer-events: none;
 }
 
+/* Easement circle markers */
+.athcons-easement-pin {
+	background: none;
+	border: none;
+	cursor: pointer;
+}
+
+.athcons-easement-pin svg {
+	transition: transform 0.15s ease;
+	transform-origin: center center;
+	display: block;
+}
+
+.athcons-easement-pin:hover svg {
+	transform: scale(1.5);
+}
+
+.athcons-pin-circle {
+	fill:        #7B4D1E;
+	stroke:      #ffffff;
+	stroke-width: 1.5;
+	transition: fill 0.15s ease;
+}
+
+.athcons-easement-pin:hover .athcons-pin-circle {
+	fill: #5c3915;
+}
+
 /* Preserve name labels (permanent tooltips) */
 .athcons-map-label {
 	background: transparent;
@@ -189,6 +233,7 @@
 
 .athcons-map-container .leaflet-popup-content {
 	margin: 0 auto;
+	min-width: 180px;
 	font-size: 14px;
 	line-height: 1.5;
 	text-align: center;
@@ -198,8 +243,8 @@
 .athcons-popup-image {
 	display: block;
 	width: 100%;
-	min-width: 200px;
-	height: 150px;
+	min-width: 250px;
+	height: 200px;
 	margin-bottom: 12px;
 	object-fit: cover;
 
@@ -227,6 +272,7 @@
 .athcons-map-container .leaflet-popup-content strong {
 	display: block;
 	font-size: 1rem;
+	padding-inline: 1em;
 }
 
 .athcons-map-container .leaflet-popup-content a {

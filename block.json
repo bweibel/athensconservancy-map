@@ -18,7 +18,8 @@
 		"initialZoom":   { "type": "number",  "default": -2 },
 		"maxHeight":     { "type": "number",  "default": 0 },
 		"maxHeightUnit": { "type": "string",  "default": "vh" },
-		"showPreserves": { "type": "boolean", "default": true }
+		"showPreserves": { "type": "boolean", "default": true },
+		"showEasements": { "type": "boolean", "default": true }
 	},
 	"supports": {
 		"html": false,

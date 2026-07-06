@@ -46,6 +46,36 @@ function athcons_map_maybe_register_preserve_cpt(): void {
 add_action( 'init', 'athcons_map_maybe_register_preserve_cpt', 99 );
 
 /**
+ * Register the Easement CPT — admin-only, no public pages.
+ */
+function athcons_map_maybe_register_easement_cpt(): void {
+	if ( post_type_exists( 'easement' ) ) {
+		return;
+	}
+	register_post_type(
+		'easement',
+		[
+			'labels'             => [
+				'name'          => __( 'Easements', 'athensconservancy' ),
+				'singular_name' => __( 'Easement', 'athensconservancy' ),
+				'add_new_item'  => __( 'Add New Easement', 'athensconservancy' ),
+				'edit_item'     => __( 'Edit Easement', 'athensconservancy' ),
+				'not_found'     => __( 'No easements found', 'athensconservancy' ),
+			],
+			'public'             => false,
+			'publicly_queryable' => false,
+			'show_ui'            => true,
+			'show_in_rest'       => true,
+			'menu_icon'          => 'dashicons-location',
+			'supports'           => [ 'title' ],
+			'has_archive'        => false,
+			'rewrite'            => false,
+		]
+	);
+}
+add_action( 'init', 'athcons_map_maybe_register_easement_cpt', 99 );
+
+/**
  * Register all plugin scripts and styles.
  * Scripts are registered here but only enqueued when the block is used.
  */
@@ -113,7 +143,7 @@ function athcons_map_acf_missing_notice(): void {
 		return;
 	}
 	$screen = get_current_screen();
-	if ( ! $screen || $screen->post_type !== 'preserve' ) {
+	if ( ! $screen || ! in_array( $screen->post_type, [ 'preserve', 'easement' ], true ) ) {
 		return;
 	}
 	echo '<div class="notice notice-warning"><p>' .
@@ -127,42 +157,54 @@ function athcons_map_register_fields(): void {
 		return;
 	}
 
-	acf_add_local_field_group( [
-		'key'      => 'group_athcons_map_coordinates',
-		'title'    => 'Map Coordinates',
-		'fields'   => [
-			[
-				'key'          => 'field_athcons_map_x',
-				'label'        => 'Map X',
-				'name'         => 'map_x',
-				'type'         => 'number',
-				'instructions' => 'Pixels from the left edge of the map illustration. Open the image in any editor and hover over the preserve location to find this value.',
-				'required'     => 0,
-				'min'          => 0,
-				'step'         => 1,
-			],
-			[
-				'key'          => 'field_athcons_map_y',
-				'label'        => 'Map Y',
-				'name'         => 'map_y',
-				'type'         => 'number',
-				'instructions' => 'Pixels from the top edge of the map illustration.',
-				'required'     => 0,
-				'min'          => 0,
-				'step'         => 1,
-			],
+	$coordinate_fields = [
+		[
+			'label'        => 'Map X',
+			'name'         => 'map_x',
+			'type'         => 'number',
+			'instructions' => 'Pixels from the left edge of the map illustration.',
+			'required'     => 0,
+			'min'          => 0,
+			'step'         => 1,
 		],
-		'location' => [
-			[
-				[
-					'param'    => 'post_type',
-					'operator' => '==',
-					'value'    => 'preserve',
-				],
-			],
+		[
+			'label'        => 'Map Y',
+			'name'         => 'map_y',
+			'type'         => 'number',
+			'instructions' => 'Pixels from the top edge of the map illustration.',
+			'required'     => 0,
+			'min'          => 0,
+			'step'         => 1,
 		],
-		'position' => 'side',
-	] );
+	];
+
+	foreach ( [ 'preserve', 'easement' ] as $post_type ) {
+		$fields = array_map( function ( $field ) use ( $post_type ) {
+			$field['key'] = 'field_athcons_' . $post_type . '_' . $field['name'];
+			return $field;
+		}, $coordinate_fields );
+
+		// Preserves can be flagged as permission-required: they still appear on
+		// the map but do not link to a full preserve page.
+		if ( 'preserve' === $post_type ) {
+			$fields[] = [
+				'key'          => 'field_athcons_preserve_permission_required',
+				'label'        => 'Permission Required',
+				'name'         => 'permission_required',
+				'type'         => 'true_false',
+				'instructions' => 'If enabled, this preserve shows on the map but does not link to a preserve page.',
+				'ui'           => 1,
+			];
+		}
+
+		acf_add_local_field_group( [
+			'key'      => 'group_athcons_' . $post_type . '_coordinates',
+			'title'    => 'Map Coordinates',
+			'fields'   => $fields,
+			'location' => [ [ [ 'param' => 'post_type', 'operator' => '==', 'value' => $post_type ] ] ],
+			'position' => 'side',
+		] );
+	}
 }
 add_action( 'acf/init', 'athcons_map_register_fields' );
 
@@ -190,18 +232,57 @@ function athcons_map_get_preserves(): array {
 			continue;
 		}
 
+		$permission_required = (bool) get_field( 'permission_required', $post->ID );
+
 		$preserves[] = [
-			'id'        => $post->ID,
-			'name'      => $post->post_title,
-			'url'       => get_permalink( $post->ID ),
-			'x'         => (float) $x,
-			'y'         => (float) $y,
-			'thumbnail' => get_the_post_thumbnail_url( $post->ID, 'thumbnail' ) ?: '',
-			'order'     => count( $preserves ) + 1,
+			'id'                 => $post->ID,
+			'name'               => $post->post_title,
+			// Permission-required preserves have no public page to link to.
+			'url'                => $permission_required ? '' : get_permalink( $post->ID ),
+			'permissionRequired' => $permission_required,
+			'x'                  => (float) $x,
+			'y'                  => (float) $y,
+			'thumbnail'          => get_the_post_thumbnail_url( $post->ID, 'medium' ) ?: '',
+			'order'              => count( $preserves ) + 1,
 		];
 	}
 
 	return $preserves;
+}
+
+/**
+ * Query all published easements that have both map coordinates set.
+ *
+ * @return array<int, array{id: int, name: string, x: float, y: float}>
+ */
+function athcons_map_get_easements(): array {
+	$posts = get_posts( [
+		'post_type'      => 'easement',
+		'posts_per_page' => -1,
+		'post_status'    => 'publish',
+		'orderby'        => 'title',
+		'order'          => 'ASC',
+	] );
+
+	$easements = [];
+
+	foreach ( $posts as $post ) {
+		$x = get_field( 'map_x', $post->ID );
+		$y = get_field( 'map_y', $post->ID );
+
+		if ( $x === null || $x === '' || $y === null || $y === '' ) {
+			continue;
+		}
+
+		$easements[] = [
+			'id'   => $post->ID,
+			'name' => $post->post_title,
+			'x'    => (float) $x,
+			'y'    => (float) $y,
+		];
+	}
+
+	return $easements;
 }
 
 /**
@@ -228,6 +309,8 @@ function athcons_map_render_block( array $attributes ): string {
 	$show_preserves = $attributes['showPreserves'] ?? true;
 	$preserves      = $show_preserves ? athcons_map_get_preserves() : [];
 	$preserves_json = wp_json_encode( $preserves );
+	$show_easements = $attributes['showEasements'] ?? true;
+	$easements_json = wp_json_encode( $show_easements ? athcons_map_get_easements() : [] );
 
 	$align       = sanitize_html_class( $attributes['align'] ?? '' );
 	$align_class = $align ? ' align' . $align : '';
@@ -241,8 +324,19 @@ function athcons_map_render_block( array $attributes ): string {
 	if ( $show_preserves && ! empty( $preserves ) ) {
 		$items = '';
 		foreach ( $preserves as $preserve ) {
+			if ( $preserve['permissionRequired'] ) {
+				// No page to link to — render a focusable control that still
+				// zooms to the pin, without an href.
+				$items .= sprintf(
+					'<li><span class="athcons-sidebar-item is-permission-required" data-preserve-id="%d" role="button" tabindex="0"><span class="athcons-sidebar-number">%d </span>%s</span></li>',
+					absint( $preserve['id'] ),
+					absint( $preserve['order'] ),
+					esc_html( $preserve['name'] )
+				);
+				continue;
+			}
 			$items .= sprintf(
-				'<li><a href="%s" data-preserve-id="%d"><span class="athcons-sidebar-number">%d </span>%s</a></li>',
+				'<li><a class="athcons-sidebar-item" href="%s" data-preserve-id="%d"><span class="athcons-sidebar-number">%d </span>%s</a></li>',
 				esc_url( $preserve['url'] ),
 				absint( $preserve['id'] ),
 				absint( $preserve['order'] ),
@@ -253,7 +347,7 @@ function athcons_map_render_block( array $attributes ): string {
 	}
 
 	return sprintf(
-		'<div class="athcons-map-wrapper%s"><div id="%s" class="athcons-map-container" data-map-image="%s" data-image-width="%d" data-image-height="%d" data-initial-zoom="%d" style="%s"><script type="application/json" class="athcons-map-data">%s</script></div>%s</div>',
+		'<div class="athcons-map-wrapper%s"><div id="%s" class="athcons-map-container" data-map-image="%s" data-image-width="%d" data-image-height="%d" data-initial-zoom="%d" style="%s"><script type="application/json" class="athcons-map-data">%s</script><script type="application/json" class="athcons-map-easements">%s</script></div>%s</div>',
 		$align_class,
 		esc_attr( $unique_id ),
 		$map_image,
@@ -262,6 +356,7 @@ function athcons_map_render_block( array $attributes ): string {
 		$initial_zoom,
 		esc_attr( $inline_style ),
 		$preserves_json,
+		$easements_json,
 		$sidebar
 	);
 }
